@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Estrelles de Nadal</title>
+<title>Estrelles de Nadal per a la Claudia</title>
 <meta name="claude:search" content="A Catalan-language Christmas counting game for young children, a very easy version of Countdown or Nerdle Targets. The child taps number cards with dots to add them up and fill a ten-frame of stars until it matches the target number. Two levels, five puzzles per game, big colourful buttons on a festive green background with snow.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@ h1 span{color:var(--gold)}
 </style>
 <div class="snow"></div>
 <header>
-  <h1>Estrelles de <span>Nadal</span></h1>
+  <h1>Estrelles de <span>Nadal</span><small style="display:block;font-size:20px;font-weight:600;color:#cfe7d9">per a la Claudia</small></h1>
   <div class="levels"><button id="lv1" class="on">Nivell 1</button><button id="lv2">Nivell 2</button></div>
 </header>
 
@@ -130,7 +130,7 @@ function render(){
   $('sum').textContent=S.sel.length?S.sel.map(i=>P.tiles[i]).join(' + ')+' = '+sum:'';
   const m=$('msg');
   m.className='msg'+(ok?' ok':sum>P.t?' over':'');
-  m.textContent=ok?(done?'Has guanyat tots els regals!':'Molt bé!'):sum>P.t?"T'has passat! Treu una carta":S.sel.length?'Encara en falten':'';
+  m.textContent=ok?(done?'Claudia, has guanyat tots els regals!':'Molt bé, Claudia!'):sum>P.t?"T'has passat! Treu una carta":S.sel.length?'Encara en falten':'';
   $('cards').innerHTML=P.tiles.map((v,i)=>`<button class="card ${S.sel.includes(i)?'sel':''}" data-i="${i}" style="background:${COLORS[i]}" ${ok?'disabled':''} aria-label="${v}"><b>${v}</b><span class="pips">${'<i></i>'.repeat(v)}</span></button>`).join('');
   $('next').hidden=!ok;
   $('next').textContent=done?'Juga una altra vegada':'Següent';
