@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caga tió!</title>
+<meta name="claude:search" content="A Catalan Christmas page in the tradition of the Tió de Nadal: children tap a smiling log with a red hat and blanket, singing the traditional song, until it drops two wrapped presents. Each present opens a number game, one for an older child and one for a younger one. Warm firelit colours, cartoon log drawn in SVG.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#3b1d12,#1f0e08);--glow:light-dark(#7a2e14,#4a1a0a);--gold:#f5c542;--red:#c8102e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 100%,var(--glow),var(--bg) 70%);color:#fff;font:600 18px/1.4 "Baloo 2",system-ui,sans-serif;text-align:center;overflow-x:clip}
+button,a{font:inherit;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:4px solid var(--gold);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{margin:0;font-size:clamp(36px,9vw,56px);line-height:1.05;font-weight:800;color:var(--gold)}
+.song{min-height:62px;font-size:22px;margin:8px 0}
+.song span{display:block;font-size:16px;opacity:.75}
+#tio{background:none;border:0;padding:0;cursor:pointer;width:min(100%,460px);display:block;margin:0 auto;-webkit-tap-highlight-color:transparent}
+#tio svg{width:100%;height:auto;display:block;overflow:visible}
+#tio.hit svg{animation:hit .25s}
+@keyframes hit{25%{transform:rotate(-3deg) translateY(4px)}60%{transform:rotate(2deg)}}
+#tio .stick{transform-origin:330px 40px;transform:rotate(-35deg);transition:transform .12s}
+#tio.hit .stick{transform:rotate(8deg)}
+.bar{height:14px;max-width:320px;margin:10px auto 0;border-radius:99px;background:#0004;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.hint{opacity:.8;margin-top:6px}
+</style>
+<main>
+  <h1>Caga tió!</h1>
+  <p class="song" id="song">Pica el tió amb el bastó<span>Toca'l moltes vegades</span></p>
+
+  <button id="tio" aria-label="Pica el tió">
+    <svg viewBox="0 0 460 300">
+      <ellipse cx="220" cy="280" rx="190" ry="14" fill="#0005"/>
+      <rect x="250" y="200" width="22" height="70" rx="8" fill="#6b3d1f"/>
+      <rect x="300" y="200" width="22" height="70" rx="8" fill="#6b3d1f"/>
+      <rect x="60" y="110" width="300" height="140" rx="70" fill="#8a5a2b"/>
+      <ellipse cx="360" cy="180" rx="44" ry="70" fill="#c89458"/>
+      <ellipse cx="360" cy="180" rx="36" ry="60" fill="none" stroke="#a06d38" stroke-width="3"/>
+      <path d="M90 140 q30 -6 60 0 M100 200 q40 6 80 0" stroke="#6b3d1f" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path id="blanket" d="M70 130 Q150 95 300 115 L310 250 Q190 262 75 245 Z" fill="#c8102e"/>
+      <path d="M75 245 Q190 262 310 250" stroke="#f5c542" stroke-width="8" fill="none"/>
+      <circle cx="340" cy="165" r="7" fill="#2a1408"/><circle cx="378" cy="165" r="7" fill="#2a1408"/>
+      <circle cx="342" cy="162" r="2.5" fill="#fff"/><circle cx="380" cy="162" r="2.5" fill="#fff"/>
+      <ellipse cx="360" cy="182" rx="7" ry="5" fill="#a0522d"/>
+      <path d="M342 196 q18 16 36 0" stroke="#2a1408" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="333" cy="186" r="8" fill="#ff8a8a" opacity=".55"/><circle cx="387" cy="186" r="8" fill="#ff8a8a" opacity=".55"/>
+      <path d="M326 118 Q360 98 396 118 Q402 70 440 82 Q420 92 410 128 Q360 136 326 128 Z" fill="#c8102e"/>
+      <g class="stick"><rect x="322" y="-30" width="16" height="140" rx="8" fill="#5a3a1c"/></g>
+    </svg>
+  </button>
+  <div class="bar"><i id="bar"></i></div>
+  <p class="hint" id="hint"></p>
+
+<style>
+.gifts{display:none;flex-wrap:wrap;gap:20px;justify-content:center;margin-top:24px}
+.gifts.on{display:flex}
+.gift{width:180px;text-decoration:none;color:#fff;animation:slide .6s both}
+.gift:nth-child(2){animation-delay:.35s}
+@keyframes slide{from{transform:translateX(-60px) scale(.4);opacity:0}}
+.box{height:150px;border-radius:14px;position:relative;box-shadow:0 8px 0 #0005}
+.box::before{content:"";position:absolute;left:calc(50% - 10px);top:0;bottom:0;width:20px;background:var(--gold)}
+.box::after{content:"";position:absolute;top:calc(50% - 10px);left:0;right:0;height:20px;background:var(--gold)}
+.gift b{display:block;font-size:26px;font-weight:800;margin-top:12px}
+.gift small{display:block;opacity:.8}
+.gift:hover .box{transform:translateY(-4px)}
+</style>
+  <div class="gifts" id="gifts">
+    <a class="gift" href="https://anduviera.github.io/lucas_targets/"><div class="box" style="background:#1f6fd1"></div><b>Per al Lucas</b><small>Números de Nadal</small></a>
+    <a class="gift" href="https://anduviera.github.io/lucas_targets/claudia/"><div class="box" style="background:#c8102e"></div><b>Per a la Claudia</b><small>Estrelles de Nadal</small></a>
+  </div>
+</main>
+
+<script>
+{
+const NEED=10;
+const LINES=['Caga tió','ametlles i torró','no caguis arengades','que són massa salades','caga torrons','que són més bons!'];
+let n=0;
+const tio=document.getElementById('tio'),bar=document.getElementById('bar'),song=document.getElementById('song'),hint=document.getElementById('hint'),gifts=document.getElementById('gifts');
+tio.addEventListener('click',()=>{
+  if(n>=NEED)return;
+  n++;
+  tio.classList.remove('hit');void tio.offsetWidth;tio.classList.add('hit');
+  bar.style.width=(100*n/NEED)+'%';
+  song.textContent=LINES[(n-1)%LINES.length]+'!';
+  if(n===NEED){
+    song.textContent='El tió ha cagat!';
+    hint.textContent='Obre el teu regal';
+    document.getElementById('blanket').setAttribute('d','M70 130 Q150 95 300 115 L330 205 Q190 190 60 215 Z');
+    gifts.classList.add('on');
+    setTimeout(()=>gifts.scrollIntoView({behavior:'smooth',block:'center'}),300);
+  }
+});
+}
+</script>
+</body>
+</html>
