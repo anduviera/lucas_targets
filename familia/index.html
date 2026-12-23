@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Números de Nadal en família</title>
+<meta name="claude:search" content="A Catalan-language Christmas number game for 2 to 4 players sharing one screen, like the numbers round of Countdown or Nerdle Targets. Everyone sees the same target and six numbers, thinks during a countdown, then each player in turn builds a calculation with addition, subtraction, multiplication and parentheses. Stars are scored for exact or close answers over five rounds, with a scoreboard, on a deep green festive background.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f4d35,#08291c);--deep:light-dark(#0a3826,#051a12);--red:#c8102e;--gold:#f5c542;--card:light-dark(#fff,#13261d);--ink:light-dark(#142a20,#eaf5ee);--soft:light-dark(#eef6f1,#0c1a13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit;touch-action:manipulation}
+button{cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.snow{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff8,transparent),radial-gradient(3px 3px at 120px 80px,#fff6,transparent),radial-gradient(2px 2px at 200px 150px,#fff9,transparent),radial-gradient(3px 3px at 300px 40px,#fff5,transparent),radial-gradient(2px 2px at 360px 190px,#fff8,transparent);background-size:400px 220px;animation:fall 14s linear infinite;z-index:0}
+@keyframes fall{to{background-position:60px 220px}}
+header{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:16px 16px 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(28px,6vw,42px);line-height:1.05;font-weight:800}
+h1 span{color:var(--gold)}
+h1 small{display:block;font-size:18px;font-weight:500;color:#cfe7d9}
+.score{display:flex;flex-wrap:wrap;gap:8px}
+.score div{background:var(--deep);border-radius:12px;padding:4px 12px;font-weight:700}
+.score div.turn{background:var(--red)}
+.score b{color:var(--gold);margin-left:6px}
+main{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:8px 16px 40px}
+.board{background:var(--card);color:var(--ink);border-radius:24px;padding:18px;box-shadow:0 10px 30px #0006}
+h2{margin:0 0 10px;font-size:26px;line-height:1.15}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.row>span{width:130px;font-weight:700}
+.pill{min-height:48px;padding:0 18px;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:700}
+.pill.on{background:var(--red);color:#fff}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.names input{min-height:48px;border-radius:12px;border:2px solid #cfdcd4;padding:0 12px;font-size:17px;background:var(--soft);color:var(--ink)}
+.big{min-height:58px;padding:0 26px;border-radius:14px;font-size:21px;font-weight:800;background:var(--red);color:#fff;box-shadow:0 4px 0 #7d0a1c}
+.big.gold{background:var(--gold);color:#3a2a00;box-shadow:0 4px 0 #8a6608}
+.big.grey{background:var(--soft);color:var(--ink);box-shadow:none}
+.rules{margin:14px 0 0;padding-left:20px;opacity:.85}
+</style>
+<div class="snow"></div>
+<header>
+  <h1>Números de <span>Nadal</span><small>en família</small></h1>
+  <div class="score" id="score"></div>
+</header>
+<main><section class="board" id="board"></section></main>
+
+<style>
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bauble{position:relative;width:124px;height:124px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b7f,var(--red) 55%,#7d0a1c);display:grid;place-items:center;color:#fff;font-size:50px;font-weight:800;box-shadow:inset -8px -10px 18px #0004,0 6px 14px #0005;margin-top:14px}
+.bauble::before{content:"";position:absolute;top:-14px;left:50%;translate:-50%;width:30px;height:18px;border-radius:5px 5px 3px 3px;background:var(--gold)}
+.timer{font-size:56px;font-weight:800;line-height:1;color:var(--red)}
+.timer.low{animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+.tbar{height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:6px}
+.tbar i{display:block;height:100%;background:var(--gold);transition:width 1s linear}
+.tiles,.ops{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tile{width:62px;height:62px;border-radius:50%;font-size:25px;font-weight:800;color:#3a2a00;background:radial-gradient(circle at 35% 30%,#fff2b8,var(--gold) 60%,#b88a10);box-shadow:inset -4px -6px 10px #0003,0 4px 0 #8a6608}
+.tile:disabled{opacity:.25;box-shadow:none;cursor:default}
+.ops button{min-width:60px;height:54px;border-radius:14px;font-size:26px;font-weight:800;background:var(--bg);color:#fff;box-shadow:0 4px 0 var(--deep)}
+.ops button.sm{font-size:17px;padding:0 14px}
+.expr{margin:16px 0 4px;min-height:66px;border-radius:16px;background:var(--soft);display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 14px;font-size:28px;font-weight:700}
+.expr .ph{font-size:17px;font-weight:500;opacity:.55}
+.expr .op{color:var(--red)}
+.val{font-size:20px;min-height:30px;font-weight:700}
+.val.bad{color:#b3541e}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.who{font-size:30px;font-weight:800;color:var(--red)}
+.hideinfo{font-size:15px;opacity:.7}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:18px}
+td,th{padding:8px 6px;border-bottom:1px solid #cfdcd4;text-align:left}
+th{font-size:15px;opacity:.7;font-weight:600}
+.st{color:var(--gold);font-size:22px;letter-spacing:2px;text-shadow:0 1px 0 #8a6608;white-space:nowrap}
+.st .off{color:#cfdcd4;text-shadow:none}
+.sol{font-size:20px;font-weight:700;color:var(--red);margin:6px 0}
+.podium{display:grid;gap:8px;margin:12px 0}
+.podium div{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--soft);font-size:22px;font-weight:700}
+.podium div:first-child{background:var(--gold);color:#3a2a00;font-size:26px}
+.podium b{margin-left:auto}
+.party{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.party i{position:absolute;top:-20px;width:12px;height:12px;border-radius:2px;animation:drop 1.8s ease-in forwards}
+@keyframes drop{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+<div class="party" id="party"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SYM={'+':'+','-':'−','*':'×','(':'(',')':')'};
+
+function makePuzzle(level){
+  for(let tries=0;tries<5000;tries++){
+    let tiles,use,lo,hi;
+    const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+    if(level===1){tiles=shuffle(range(1,10)).slice(0,6);use=3;lo=12;hi=80}
+    else{tiles=[...shuffle(range(2,10)).slice(0,5),pick([15,20,25])];use=rnd(4,5);lo=40;hi=250}
+    shuffle(tiles);
+    let nodes=tiles.slice(0,use).map(v=>({v,s:String(v),p:3}));
+    let ok=true,mult=0,paren=false;
+    while(nodes.length>1){
+      shuffle(nodes);const a=nodes.pop(),b=nodes.pop();
+      let op=pick(['+','-','*','*']);
+      let x=a,y=b;
+      if(op==='*'&&(x.v===1||y.v===1))op='+';
+      if(op==='-'){if(x.v<y.v)[x,y]=[y,x];if(x.v===y.v){ok=false;break}}
+      let n;
+      if(op==='+')n={v:x.v+y.v,s:x.s+' + '+y.s,p:1};
+      else if(op==='-'){const r=y.p===1;paren||=r;n={v:x.v-y.v,s:x.s+' − '+(r?'('+y.s+')':y.s),p:1}}
+      else{mult++;const l=x.p===1,r=y.p===1;paren||=l||r;n={v:x.v*y.v,s:(l?'('+x.s+')':x.s)+' × '+(r?'('+y.s+')':y.s),p:2}}
+      nodes.push(n);
+    }
+    if(!ok)continue;
+    const t=nodes[0].v;
+    if(t<lo||t>hi||tiles.includes(t)||!mult)continue;
+    if(tiles.some((x,i)=>tiles.some((y,j)=>i!==j&&(x+y===t||x-y===t||x*y===t))))continue;
+    if(level===2&&!paren&&Math.random()<.6)continue;
+    return{target:t,tiles,sol:nodes[0].s};
+  }
+}
+
+function evaluate(tok){
+  let i=0;
+  const peek=()=>tok[i];
+  function factor(){const t=tok[i];if(!t)throw 0;
+    if(t.t==='n'){i++;return t.v}
+    if(t.v==='('){i++;const v=expr();if(!tok[i]||tok[i].v!==')')throw 0;i++;return v}
+    throw 0}
+  function term(){let v=factor();while(peek()&&peek().v==='*'){i++;v*=factor()}return v}
+  function expr(){let v=term();while(peek()&&(peek().v==='+'||peek().v==='-')){const o=tok[i++].v;const w=term();v=o==='+'?v+w:v-w}return v}
+  try{if(!tok.length)return null;const v=expr();return i===tok.length?v:null}catch(e){return null}
+}
+const starsOf=(v,t)=>{if(v===null)return 0;const d=Math.abs(v-t)/t;return d===0?3:d<=.05?2:d<=.10?1:0};
+const starHTML=k=>`<span class="st">${[0,1,2].map(i=>i<k?'★':'<span class="off">★</span>').join('')}</span>`;
+const exprText=tok=>tok.map(t=>t.t==='n'?t.v:SYM[t.v]).join(' ');
+
+let S,tick=null;
+const fresh=()=>({phase:'setup',n:2,names:['','','',''],level:1,secs:60,rounds:5,round:0,puzzle:null,left:0,turn:0,tok:[],answers:[],total:[0,0,0,0]});
+const name=i=>S.names[i].trim()||'Jugador '+(i+1);
+
+function startRound(){
+  S.round++;S.puzzle=makePuzzle(S.level);S.answers=[];S.turn=0;S.tok=[];
+  S.phase='think';S.left=S.secs;runTimer();render();
+}
+function runTimer(){
+  clearInterval(tick);
+  tick=setInterval(()=>{S.left--;if(S.left<=0){clearInterval(tick);S.phase='play'}render()},1000);
+}
+function submit(pass){
+  const v=pass?null:evaluate(S.tok),k=starsOf(v,S.puzzle.target);
+  S.answers[S.turn]={txt:pass?'':exprText(S.tok),v,k};
+  S.total[S.turn]+=k;S.tok=[];
+  if(S.turn<S.n-1){S.turn++;S.phase='play'}else{S.phase='result';if(S.answers.some(a=>a.k===3))party()}
+  render();
+}
+
+function render(){
+  const B=$('board');
+  $('score').innerHTML=S.phase==='setup'?'':Array.from({length:S.n},(_,i)=>`<div class="${S.phase==='play'&&i===S.turn?'turn':''}">${esc(name(i))}<b>${S.total[i]}★</b></div>`).join('');
+  if(S.phase==='setup'){
+    B.innerHTML=`<h2>Preparem la partida</h2>
+    <div class="row"><span>Jugadors</span>${[2,3,4].map(n=>`<button class="pill ${S.n===n?'on':''}" data-n="${n}">${n}</button>`).join('')}</div>
+    <div class="names">${Array.from({length:S.n},(_,i)=>`<input id="name${i}" data-p="${i}" placeholder="Jugador ${i+1}" value="${esc(S.names[i])}" maxlength="14" autocomplete="off">`).join('')}</div>
+    <div class="row"><span>Dificultat</span><button class="pill ${S.level===1?'on':''}" data-l="1">Nivell 1</button><button class="pill ${S.level===2?'on':''}" data-l="2">Nivell 2</button></div>
+    <div class="row"><span>Temps per pensar</span>${[30,60,90].map(s=>`<button class="pill ${S.secs===s?'on':''}" data-s="${s}">${s} s</button>`).join('')}</div>
+    <div class="row"><span>Rondes</span>${[3,5,8].map(r=>`<button class="pill ${S.rounds===r?'on':''}" data-r="${r}">${r}</button>`).join('')}</div>
+    <div class="row"><button class="big" id="go">Comencem!</button></div>
+    <ul class="rules"><li>Tothom veu el mateix número i les mateixes boles. Penseu en silenci (podeu fer servir paper).</li><li>Quan s'acaba el temps, cada jugador escriu el seu càlcul per torns. Cada número només es pot fer servir un cop.</li><li>★★★ si és exacte, ★★ si us quedeu a menys del 5 %, ★ si és a menys del 10 %.</li></ul>`;
+    return;
+  }
+  const P=S.puzzle,head=`<div class="top"><div class="bauble">${P.target}</div><div style="flex:1 1 200px">`;
+  if(S.phase==='think'){
+    B.innerHTML=`<p style="margin:0;opacity:.7">Ronda ${S.round} de ${S.rounds}</p>${head}
+      <div class="timer ${S.left<=10?'low':''}">${S.left}</div><div class="tbar"><i style="width:${100*S.left/S.secs}%"></i></div>
+      <div>Penseu com arribar-hi!</div></div></div>
+      <div class="tiles">${P.tiles.map(v=>`<button class="tile" tabindex="-1">${v}</button>`).join('')}</div>
+      <div class="go"><button class="big grey" id="ready">Ja estem! Comencem els torns</button></div>`;
+    return;
+  }
+  if(S.phase==='play'){
+    const used=new Set(S.tok.filter(t=>t.t==='n').map(t=>t.i)),v=evaluate(S.tok);
+    B.innerHTML=`<p style="margin:0;opacity:.7">Ronda ${S.round} de ${S.rounds}</p>${head}
+      <div class="who">Torn de ${esc(name(S.turn))}</div>
+      <div class="hideinfo">Els altres, no mireu! ${S.turn?esc(S.answers.map((_,i)=>name(i)).join(', '))+' ja ha'+(S.turn>1?'n':'')+' jugat.':''}</div></div></div>
+      <div class="expr">${S.tok.length?S.tok.map(t=>t.t==='n'?`<span>${t.v}</span>`:`<span class="op">${SYM[t.v]}</span>`).join(''):'<span class="ph">Toca els números i els signes</span>'}</div>
+      <div class="val ${S.tok.length&&v===null?'bad':''}">${!S.tok.length?'':v===null?'El càlcul no està acabat':'= '+v}</div>
+      <div class="tiles">${P.tiles.map((n,i)=>`<button class="tile" data-i="${i}" ${used.has(i)?'disabled':''}>${n}</button>`).join('')}</div>
+      <div class="ops">${['+','-','*','(',')'].map(o=>`<button data-op="${o}">${SYM[o]}</button>`).join('')}<button class="sm" id="back">⌫ Esborra</button><button class="sm" id="clear">Torna a començar</button></div>
+      <div class="go"><button class="big" id="send" ${v===null?'disabled style="opacity:.5"':''}>Ja ho tinc</button><button class="big grey" id="pass">No ho sé, passo</button></div>`;
+    return;
+  }
+  if(S.phase==='result'){
+    const last=S.round>=S.rounds;
+    B.innerHTML=`<h2>Resultats de la ronda ${S.round}</h2>${head}<div class="sol">Una solució: ${P.sol} = ${P.target}</div></div></div>
+      <table><tr><th>Jugador</th><th>Càlcul</th><th>Resultat</th><th>Estrelles</th></tr>
+      ${S.answers.map((a,i)=>`<tr><td><b>${esc(name(i))}</b></td><td>${a.txt||'—'}</td><td>${a.v===null?'—':a.v}</td><td>${starHTML(a.k)}</td></tr>`).join('')}</table>
+      <div class="go"><button class="big gold" id="nextr">${last?'Veure qui ha guanyat':'Següent ronda'}</button></div>`;
+    return;
+  }
+  if(S.phase==='end'){
+    const order=Array.from({length:S.n},(_,i)=>i).sort((a,b)=>S.total[b]-S.total[a]),best=S.total[order[0]];
+    const winners=order.filter(i=>S.total[i]===best).map(name);
+    B.innerHTML=`<h2>${winners.length>1?'Empat! Han guanyat '+esc(winners.slice(0,-1).join(', ')+' i '+winners.at(-1)):'Ha guanyat '+esc(winners[0])+'!'}</h2>
+      <div class="podium">${order.map(i=>`<div>${esc(name(i))}<b>${S.total[i]} ★</b></div>`).join('')}</div>
+      <div class="go"><button class="big gold" id="again">Una altra partida</button><button class="big grey" id="setup">Canviar jugadors</button></div>`;
+  }
+}
+
+function party(){
+  const C=['#c8102e','#f5c542','#1f6fd1','#fff','#7b3fc4','#1d8a4e'],box=$('party');
+  box.innerHTML=Array.from({length:50},()=>`<i style="left:${Math.random()*100}%;background:${C[Math.floor(Math.random()*6)]};animation-delay:${Math.random()*.6}s"></i>`).join('');
+  setTimeout(()=>box.innerHTML='',2600);
+}
+
+$('board').addEventListener('input',e=>{const p=e.target.dataset.p;if(p!==undefined)S.names[+p]=e.target.value;$('score').innerHTML=''});
+$('board').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(S.phase==='setup'){
+    if(d.n){S.n=+d.n;render()}else if(d.l){S.level=+d.l;render()}else if(d.s){S.secs=+d.s;render()}else if(d.r){S.rounds=+d.r;render()}
+    else if(b.id==='go'){S.round=0;S.total=[0,0,0,0];startRound()}
+    return;
+  }
+  if(b.id==='ready'){clearInterval(tick);S.phase='play';render();return}
+  if(S.phase==='play'){
+    if(d.i!==undefined&&!b.disabled){S.tok.push({t:'n',v:S.puzzle.tiles[+d.i],i:+d.i});render()}
+    else if(d.op){S.tok.push({t:'o',v:d.op});render()}
+    else if(b.id==='back'){S.tok.pop();render()}
+    else if(b.id==='clear'){S.tok=[];render()}
+    else if(b.id==='send'&&evaluate(S.tok)!==null)submit(false)
+    else if(b.id==='pass')submit(true);
+    return;
+  }
+  if(b.id==='nextr'){if(S.round>=S.rounds){S.phase='end';party();render()}else startRound();return}
+  if(b.id==='again'){S.round=0;S.total=[0,0,0,0];startRound();return}
+  if(b.id==='setup'){S.phase='setup';render()}
+});
+
+const start=d=>{S=d&&d.phase?d:fresh();if(S.phase==='think')runTimer();render()};
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
