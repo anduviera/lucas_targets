@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estrelles de Nadal per a la Claudia</title>
-<meta name="claude:search" content="A Catalan-language Christmas counting game for young children, a very easy version of Countdown or Nerdle Targets. The child taps number cards with dots to add them up and fill a ten-frame of stars until it matches the target number. Three levels (the third adds taking stars away), five puzzles per game, big colourful buttons on a festive green background with snow.">
+<meta name="claude:search" content="A Catalan-language Christmas counting game for young children, a very easy version of Countdown or Nerdle Targets. The child taps number cards with dots to add them up and fill a ten-frame of stars until it matches the target number. Four levels (the fourth adds taking stars away), five puzzles per game, big colourful buttons on a festive green background with snow.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -38,7 +38,7 @@ h1 span{color:var(--gold)}
 <div class="snow"></div>
 <header>
   <h1>Estrelles de <span>Nadal</span><small style="display:block;font-size:20px;font-weight:600;color:#cfe7d9">per a la Claudia</small></h1>
-  <div class="levels"><button id="lv1" class="on">Nivell 1</button><button id="lv2">Nivell 2</button><button id="lv3">Nivell 3</button></div>
+  <div class="levels"><button id="lv1" class="on">Nivell 1</button><button id="lv2">Nivell 2</button><button id="lv3">Nivell 3</button><button id="lv4">Nivell 4</button></div>
 </header>
 
 <style>
@@ -114,6 +114,12 @@ const ROUNDS=5;
 function makePuzzle(level){
   for(let k=0;k<2000;k++){
     if(level===3){
+      const tiles=shuffle(range(1,9)).slice(0,6),use=Math.random()<.6?3:4,t=tiles.slice(0,use).reduce((a,b)=>a+b,0);
+      if(t<12||t>20||tiles.includes(t))continue;
+      if(tiles.some((x,i)=>tiles.some((y,j)=>i<j&&x+y===t)))continue;
+      return{t,tiles:shuffle(tiles)};
+    }
+    if(level===4){
       const tiles=shuffle(range(1,9)).slice(0,5),[a,b,c]=tiles,t=a+b-c;
       if(t<3||t>12||tiles.includes(t))continue;
       let bad=false;
@@ -140,8 +146,8 @@ function newGame(level){
 
 function render(){
   const P=S.puzzles[S.round],sum=total(),ok=sum===P.t,done=S.won.length===ROUNDS&&ok&&S.round===ROUNDS-1;
-  [1,2,3].forEach(l=>$('lv'+l).classList.toggle('on',S.level===l));
-  $('mode').classList.toggle('on',S.level===3&&!ok);
+  [1,2,3,4].forEach(l=>$('lv'+l).classList.toggle('on',S.level===l));
+  $('mode').classList.toggle('on',S.level===4&&!ok);
   $('mPlus').classList.toggle('on',S.mode==='+');$('mMinus').classList.toggle('on',S.mode==='-');
   $('gifts').innerHTML=range(0,ROUNDS-1).map(i=>`<i class="${S.won.includes(i)?'got':''} ${i===S.round&&!ok?'cur':''}"></i>`).join('');
   $('target').textContent=P.t;
@@ -152,8 +158,8 @@ function render(){
   $('sum').textContent=S.sel.length?S.sel.map((i,k)=>(S.neg.includes(i)?(k?' − ':'−'):(k?' + ':''))+P.tiles[i]).join('')+' = '+(sum<0?'−'+(-sum):sum):'';
   const m=$('msg');
   m.className='msg'+(ok?' ok':sum>P.t?' over':'');
-  m.textContent=ok?(done?'Claudia, has guanyat tots els regals!':'Molt bé, Claudia!'):sum<0?'No pots treure més estrelles de les que tens':sum>P.t?(S.level===3?"T'has passat! Treu-ne alguna":"T'has passat! Treu una carta"):S.sel.length?'Encara en falten':'';
-  $('cards').innerHTML=P.tiles.map((v,i)=>`<button class="card ${S.sel.includes(i)?'sel':''} ${S.neg.includes(i)?'neg':''}" data-i="${i}" style="background:${COLORS[i]}" ${ok?'disabled':''} aria-label="${v}">${S.sel.includes(i)&&S.level===3?`<span class="sg">${S.neg.includes(i)?'−':'+'}</span>`:''}<b>${v}</b><span class="pips">${'<i></i>'.repeat(v)}</span></button>`).join('');
+  m.textContent=ok?(done?'Claudia, has guanyat tots els regals!':'Molt bé, Claudia!'):sum<0?'No pots treure més estrelles de les que tens':sum>P.t?(S.level===4?"T'has passat! Treu-ne alguna":"T'has passat! Treu una carta"):S.sel.length?'Encara en falten':'';
+  $('cards').innerHTML=P.tiles.map((v,i)=>`<button class="card ${S.sel.includes(i)?'sel':''} ${S.neg.includes(i)?'neg':''}" data-i="${i}" style="background:${COLORS[i]}" ${ok?'disabled':''} aria-label="${v}">${S.sel.includes(i)&&S.level===4?`<span class="sg">${S.neg.includes(i)?'−':'+'}</span>`:''}<b>${v}</b><span class="pips">${'<i></i>'.repeat(v)}</span></button>`).join('');
   $('next').hidden=!ok;
   $('next').textContent=done?'Juga una altra vegada':'Següent';
   $('clear').hidden=ok;
@@ -170,7 +176,7 @@ function party(){
 $('cards').addEventListener('click',e=>{
   const b=e.target.closest('.card');if(!b||b.disabled)return;
   const i=+b.dataset.i,k=S.sel.indexOf(i);
-  if(k<0){S.sel.push(i);if(S.level===3&&S.mode==='-')S.neg.push(i)}else{S.sel.splice(k,1);S.neg=S.neg.filter(j=>j!==i);last=0}
+  if(k<0){S.sel.push(i);if(S.level===4&&S.mode==='-')S.neg.push(i)}else{S.sel.splice(k,1);S.neg=S.neg.filter(j=>j!==i);last=0}
   const P=S.puzzles[S.round];
   if(total()===P.t){if(!S.won.includes(S.round))S.won.push(S.round);party()}
   render();
@@ -185,6 +191,7 @@ $('next').addEventListener('click',()=>{
 $('lv1').addEventListener('click',()=>newGame(1));
 $('lv2').addEventListener('click',()=>newGame(2));
 $('lv3').addEventListener('click',()=>newGame(3));
+$('lv4').addEventListener('click',()=>newGame(4));
 
 const start=d=>{if(d&&d.puzzles){S=d;S.neg||=[];S.mode||='+';render()}else newGame(1)};
 window.claude?.hot?.snapshot(()=>S);
