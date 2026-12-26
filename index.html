@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Números de Nadal</title>
-<meta name="claude:search" content="A Catalan-language, Christmas-themed number puzzle for children, like the numbers round of Countdown or Nerdle Targets. The player gets a target number and a set of number baubles, and builds a calculation with addition, subtraction, multiplication and parentheses to reach it. Two levels, with stars for exact or close answers, on a deep green festive background with snow.">
+<meta name="claude:search" content="A Catalan-language, Christmas-themed number puzzle for children, like the numbers round of Countdown or Nerdle Targets. The player gets a target number and a set of number baubles, and builds a calculation with addition, subtraction, multiplication, exact division and parentheses to reach it. Two levels, with stars for exact or close answers, on a deep green festive background with snow.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -95,7 +95,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:8px 16px 
 
     <div class="tiles" id="tiles"></div>
     <div class="ops">
-      <button data-op="+">+</button><button data-op="-">−</button><button data-op="*">×</button>
+      <button data-op="+">+</button><button data-op="-">−</button><button data-op="*">×</button><button data-op="/">÷</button>
       <button data-op="(">(</button><button data-op=")">)</button>
       <button class="sm" id="back" data-t="back">⌫ Borrar</button>
       <button class="sm" id="clear" data-t="clear">Empezar de nuevo</button>
@@ -117,14 +117,15 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:8px 16px 
 const T={
  ca:{title:'Números de <span>Nadal</span>',lv1:'Nivell 1',lv2:'Nivell 2',reach:'Arriba a aquest número',back:'⌫ Esborra',clear:'Torna a començar',check:'Comprova',reveal:'Veure una solució',next:'Següent',new:'Un altre repte',
   ph:'Toca els números i els signes per fer el teu compte',h1:'Fes servir els números que vulguis, cadascun un sol cop',h2:'Repte {a} de 2 · cada número un sol cop',
-  inc:'El compte no està acabat',s3:'Exacte! Genial!',s2:'Gairebé! T\u2019has quedat molt a prop',s1:'A prop! Pots tornar-ho a provar',s0:'Encara lluny… prova un altre compte!',
+  inc:'El compte no està acabat',div:'Les divisions han de ser exactes (sense decimals)',s3:'Exacte! Genial!',s2:'Gairebé! T\u2019has quedat molt a prop',s1:'A prop! Pots tornar-ho a provar',s0:'Encara lluny… prova un altre compte!',
   sol:'Una manera de fer-ho:',tot:'Estrelles d\u2019aquest nivell: {s} de {m}',empty:'Primer fes un compte'}
 };
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const SYM={'+':'+','-':'−','*':'×','(':'(',')':')'};
+const SYM={'+':'+','-':'−','*':'×','/':'÷','(':'(',')':')'};
+let divErr=false;
 
 let S;
 
@@ -136,23 +137,25 @@ function makePuzzle(level){
     else{tiles=[...shuffle(range(2,10)).slice(0,5),pick([15,20,25])];use=rnd(4,5);lo=40;hi=250}
     shuffle(tiles);
     let nodes=tiles.slice(0,use).map(v=>({v,s:String(v),p:3}));
-    let ok=true,mult=0,paren=false;
+    let ok=true,mult=0,div=0,paren=false;
     while(nodes.length>1){
       shuffle(nodes);const a=nodes.pop(),b=nodes.pop();
-      let op=pick(['+','-','*','*']);
+      let op=pick(['+','-','*','*','/','/']);
       let x=a,y=b;
+      if(op==='/'){if(y.v>1&&x.v%y.v===0&&x.v!==y.v){}else if(x.v>1&&y.v%x.v===0&&x.v!==y.v)[x,y]=[y,x];else op='*'}
       if(op==='*'&&(x.v===1||y.v===1))op='+';
       if(op==='-'){if(x.v<y.v)[x,y]=[y,x];if(x.v===y.v){ok=false;break}}
       let n;
       if(op==='+')n={v:x.v+y.v,s:x.s+' + '+y.s,p:1};
       else if(op==='-'){const r=y.p===1;paren||=r;n={v:x.v-y.v,s:x.s+' − '+(r?'('+y.s+')':y.s),p:1}}
+      else if(op==='/'){div++;const l=x.p===1,r=y.p<=2;paren||=l||r;n={v:x.v/y.v,s:(l?'('+x.s+')':x.s)+' ÷ '+(r?'('+y.s+')':y.s),p:2}}
       else{mult++;const l=x.p===1,r=y.p===1;paren||=l||r;n={v:x.v*y.v,s:(l?'('+x.s+')':x.s)+' × '+(r?'('+y.s+')':y.s),p:2}}
       nodes.push(n);
     }
     if(!ok)continue;
     const t=nodes[0].v;
-    if(t<lo||t>hi||tiles.includes(t)||!mult)continue;
-    if(tiles.some((x,i)=>tiles.some((y,j)=>i!==j&&(x+y===t||x-y===t||x*y===t))))continue;
+    if(t<lo||t>hi||tiles.includes(t)||!div||(level===2&&!mult))continue;
+    if(tiles.some((x,i)=>tiles.some((y,j)=>i!==j&&(x+y===t||x-y===t||x*y===t||x===t*y))))continue;
     if(level===2&&!paren&&Math.random()<.6)continue;
     return{target:t,tiles,sol:nodes[0].s};
   }
@@ -165,13 +168,13 @@ function newLevel(level){
 }
 
 function evaluate(tok){
-  let i=0;
+  let i=0;divErr=false;
   const peek=()=>tok[i];
   function factor(){const t=tok[i];if(!t)throw 0;
     if(t.t==='n'){i++;return t.v}
     if(t.v==='('){i++;const v=expr();if(!tok[i]||tok[i].v!==')')throw 0;i++;return v}
     throw 0}
-  function term(){let v=factor();while(peek()&&peek().v==='*'){i++;v*=factor()}return v}
+  function term(){let v=factor();while(peek()&&(peek().v==='*'||peek().v==='/')){const o=tok[i++].v,w=factor();if(o==='*')v*=w;else{if(w===0||v%w!==0){divErr=true;throw 0}v/=w}}return v}
   function expr(){let v=term();while(peek()&&(peek().v==='+'||peek().v==='-')){const o=tok[i++].v;const w=term();v=o==='+'?v+w:v-w}return v}
   try{if(!tok.length)return null;const v=expr();return i===tok.length?v:null}catch(e){return null}
 }
@@ -191,7 +194,7 @@ function render(){
   $('expr').innerHTML=S.tok.length?S.tok.map(t=>t.t==='n'?`<span>${t.v}</span>`:`<span class="op">${SYM[t.v]}</span>`).join(''):`<span class="ph">${L.ph}</span>`;
   const v=evaluate(S.tok),vl=$('val');
   vl.className='val'+(S.tok.length&&v===null?' bad':'');
-  vl.textContent=!S.tok.length?'':v===null?L.inc:'= '+v;
+  vl.textContent=!S.tok.length?'':v===null?(divErr?L.div:L.inc):'= '+v;
   const last=S.round===S.rounds.length-1;
   $('next').hidden=!(S.done&&!last);
   $('check').hidden=S.done;$('reveal').hidden=S.done&&S.shown;
@@ -212,7 +215,7 @@ $('clear').addEventListener('click',()=>{S.tok=[];S.res=null;render()});
 $('check').addEventListener('click',()=>{
   const L=T[S.lang],v=evaluate(S.tok);
   if(!S.tok.length){S.res={msg:L.empty};return render()}
-  if(v===null){S.res={msg:L.inc};return render()}
+  if(v===null){S.res={msg:divErr?L.div:L.inc};return render()}
   const k=stars(v,S.rounds[S.round].target);
   S.best[S.round]=Math.max(S.best[S.round],k);S.res={k};
   if(k===3)S.done=true;
